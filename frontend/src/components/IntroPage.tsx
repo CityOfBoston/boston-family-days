@@ -4,8 +4,6 @@ import iconInfo from "../assets/intro/icon-info.svg";
 import iconTicket from "../assets/intro/icon-ticket.svg";
 import iconCalendar from "../assets/intro/icon-calendar.svg";
 import iconClock from "../assets/intro/icon-clock.svg";
-import iconChevronUp from "../assets/intro/icon-chevron-up.svg";
-import iconChevronDown from "../assets/intro/icon-chevron-down.svg";
 
 type Venue = {
   name: string;
@@ -145,28 +143,25 @@ function VenueAccordion({ title, summary, panelId, children }: AccordionProps) {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="venue-accordion w-full rounded-[10px] border border-[#dce1e7] bg-white px-5 py-5 sm:px-7 sm:py-6">
+    <div className={`venue-accordion w-full${open ? " is-open" : ""}`}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((isOpen) => !isOpen)}
-        className="venue-accordion-trigger flex w-full items-center gap-4 border-0 bg-transparent p-0 text-left"
+        className="venue-accordion-trigger"
       >
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="!font-sans !text-[21px] !font-bold !leading-[30px] !text-[#14202e]">
-            {title}
-          </span>
-          <span className="!font-sans !text-base !font-normal !leading-6 !text-[#3b424d]">
-            {summary}
-          </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="venue-accordion-title">{title}</span>
+          <span className="venue-accordion-summary">{summary}</span>
         </span>
-        <span className="inline-flex shrink-0">
-          <img src={open ? iconChevronUp : iconChevronDown} alt="" />
+        <span className="venue-accordion-icon" aria-hidden="true">
+          <span className="venue-accordion-icon-h" />
+          <span className="venue-accordion-icon-v" />
         </span>
       </button>
       {open && (
-        <div id={panelId} className="mt-6">
+        <div id={panelId} className="venue-accordion-panel">
           {children}
         </div>
       )}
@@ -248,7 +243,7 @@ const IntroPage: React.FC = () => {
           </div>
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <button type="button" onClick={handleRegisterClick} className={registerButtonClass}>
-              Register now
+              REGISTER NOW
             </button>
             <p className="!font-sans !text-base !font-normal !leading-6 !text-[#4a5563]">
               or see where you can go below
@@ -292,7 +287,7 @@ const IntroPage: React.FC = () => {
             Ready to register?
           </h2>
           <button type="button" onClick={handleRegisterClick} className={`${registerButtonClass} w-full`}>
-            Register now
+            REGISTER FOR BOSTON FAMILY DAYS
           </button>
         </section>
       </div>

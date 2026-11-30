@@ -25,25 +25,112 @@ h1 {
   @apply text-3xl
 }
 
-/* The button's native focus ring is the inner blue box. Hide it. */
 .venue-accordion-trigger {
   appearance: none;
   -webkit-appearance: none;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 16px;
+  border: 0;
+  border-radius: 4px;
+  background-color: #f2f2f2;
+  padding: 16px 20px;
+  text-align: left;
 }
 
-.venue-accordion-trigger:focus,
-.venue-accordion-trigger:focus-visible {
+.venue-accordion-trigger:focus {
   outline: none !important;
   box-shadow: none !important;
+}
+
+.venue-accordion-trigger:focus-visible {
+  outline: 4px solid #1871bd !important;
+  outline-offset: 2px;
 }
 
 .venue-accordion-trigger::-moz-focus-inner {
   border: 0;
 }
 
-.venue-accordion:focus-within {
-  outline: 4px solid #1871bd;
-  outline-offset: 3px;
+.venue-accordion-title,
+.venue-accordion-summary {
+  color: #091f2f !important;
+}
+
+.venue-accordion-title {
+  font-family: Montserrat, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 26px !important;
+}
+
+.venue-accordion-summary {
+  font-family: Lora, serif !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 24px !important;
+}
+
+.venue-accordion:not(.is-open) .venue-accordion-trigger:hover {
+  background-color: #1871bd;
+}
+
+.venue-accordion:not(.is-open) .venue-accordion-trigger:hover .venue-accordion-title,
+.venue-accordion:not(.is-open) .venue-accordion-trigger:hover .venue-accordion-summary,
+.venue-accordion.is-open .venue-accordion-title,
+.venue-accordion.is-open .venue-accordion-summary {
+  color: #fff !important;
+}
+
+.venue-accordion.is-open .venue-accordion-trigger {
+  border-radius: 4px 4px 0 0;
+  background-color: #091f2f;
+}
+
+.venue-accordion-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.venue-accordion-icon-h,
+.venue-accordion-icon-v {
+  position: absolute;
+  background-color: #091f2f;
+}
+
+.venue-accordion-icon-h {
+  top: 11px;
+  left: 5px;
+  width: 14px;
+  height: 2px;
+}
+
+.venue-accordion-icon-v {
+  top: 5px;
+  left: 11px;
+  width: 2px;
+  height: 14px;
+}
+
+.venue-accordion:not(.is-open) .venue-accordion-trigger:hover .venue-accordion-icon-h,
+.venue-accordion:not(.is-open) .venue-accordion-trigger:hover .venue-accordion-icon-v,
+.venue-accordion.is-open .venue-accordion-icon-h {
+  background-color: #fff;
+}
+
+.venue-accordion.is-open .venue-accordion-icon-v {
+  display: none;
+}
+
+.venue-accordion-panel {
+  border: 2px solid #f2f2f2;
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  background-color: #fff;
+  padding: 24px 20px;
 }
 
 .venue-link .venue-link-text {
