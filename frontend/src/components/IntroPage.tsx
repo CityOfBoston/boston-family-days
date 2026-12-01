@@ -85,7 +85,7 @@ const ticketedColumns: VenueColumn[] = [
 ];
 
 const registerButtonClass =
-  "inline-flex min-h-14 items-center justify-center rounded-xl border-2 border-transparent bg-optimistic_blue px-6 py-4 !font-heading !text-[18px] !font-semibold !leading-7 !text-white hover:bg-[#145d9c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14202e]";
+  "register-button inline-flex items-center justify-center border-0 bg-optimistic_blue !text-white hover:bg-[#145d9c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14202e]";
 
 function VenueLink({ name, url }: Venue) {
   const words = name.split(" ");

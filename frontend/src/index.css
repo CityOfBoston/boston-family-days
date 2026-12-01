@@ -25,6 +25,21 @@ h1 {
   @apply text-3xl
 }
 
+/* Register and form action buttons share 20px of padding on every side. */
+.register-button,
+.usa-button {
+  padding: 20px;
+  margin-right: 0;
+}
+
+.register-button {
+  border-radius: 0.25rem;
+  font-family: Montserrat, sans-serif !important;
+  font-size: 1.06rem !important;
+  font-weight: 700 !important;
+  line-height: 0.9 !important;
+}
+
 .venue-accordion-trigger {
   appearance: none;
   -webkit-appearance: none;
