@@ -104,6 +104,20 @@ jobs:
         run: |
           echo "${{ secrets.DEV_FUNCTIONS_ENV }}" > .env
 
+      - name: Write PassKit signing materials
+        working-directory: ./functions
+        env:
+          PASSKIT_SIGNER_CERT: ${{ secrets.PASSKIT_SIGNER_CERT }}
+          PASSKIT_SIGNER_KEY: ${{ secrets.PASSKIT_SIGNER_KEY }}
+        run: |
+          mkdir -p src/assets/pass-model
+          if [ -z "$PASSKIT_SIGNER_CERT" ] || [ -z "$PASSKIT_SIGNER_KEY" ]; then
+            echo "PASSKIT_SIGNER_CERT and PASSKIT_SIGNER_KEY secrets are required"
+            exit 1
+          fi
+          printf '%s\n' "$PASSKIT_SIGNER_CERT" > src/assets/pass-model/cert.pem
+          printf '%s\n' "$PASSKIT_SIGNER_KEY" > src/assets/pass-model/key.pem
+
       - name: Build functions
         working-directory: ./functions
         run: npm run build
