@@ -8,3 +8,7 @@ typings/
 # Node.js dependency directory
 node_modules/
 *.local
+
+# PassKit private signing materials (wwdr.pem is public and committed)
+src/assets/pass-model/cert.pem
+src/assets/pass-model/key.pem

@@ -5,7 +5,6 @@ import * as path from "path";
 import * as admin from "firebase-admin";
 import * as fs from "fs";
 
-// Load model files as buffers at cold start
 const modelDir = path.resolve(__dirname, "../assets/pass-model");
 const modelFiles = [
   "icon.png",
@@ -14,26 +13,58 @@ const modelFiles = [
   "strip.png",
   "pass.json",
 ];
-const modelBuffers: Record<string, Buffer> = {};
-for (const file of modelFiles) {
-  try {
-    modelBuffers[file] = fs.readFileSync(path.join(modelDir, file));
-  } catch (err) {
-    console.error(`[GetWalletPass] Error loading model file: ${file}`, err);
-    // Optionally, throw or handle missing files
+
+type PassAssets = {
+  modelBuffers: Record<string, Buffer>;
+  signerCert: Buffer;
+  signerKey: Buffer;
+  wwdr: Buffer;
+};
+
+let cachedAssets: PassAssets | null = null;
+
+/**
+ * Lazily load pass model + signing materials.
+ * Must not run at module import time — Firebase CLI analyzes the codebase by
+ * requiring modules, and missing local certs would otherwise fail deploy.
+ * @return {PassAssets} Buffers needed to build a PKPass
+ */
+function loadPassAssets(): PassAssets {
+  if (cachedAssets) {
+    return cachedAssets;
   }
-}
 
-const signerCert = fs.readFileSync(path.join(modelDir, "cert.pem"));
-const signerKey = fs.readFileSync(path.join(modelDir, "key.pem"));
-const wwdr = fs.readFileSync(path.join(modelDir, "wwdr.pem"));
+  const modelBuffers: Record<string, Buffer> = {};
+  for (const file of modelFiles) {
+    const filePath = path.join(modelDir, file);
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`Missing pass model file: ${filePath}`);
+    }
+    modelBuffers[file] = fs.readFileSync(filePath);
+  }
 
-// Debug: Log pass.json buffer and contents
-console.log("[GetWalletPass] pass.json buffer exists:",
-  !!modelBuffers["pass.json"]);
-if (modelBuffers["pass.json"]) {
-  console.log("[GetWalletPass] pass.json contents:",
-    modelBuffers["pass.json"].toString());
+  const readPem = (fileName: string, envName: string): Buffer => {
+    const filePath = path.join(modelDir, fileName);
+    if (fs.existsSync(filePath)) {
+      return fs.readFileSync(filePath);
+    }
+    const fromEnv = process.env[envName];
+    if (fromEnv) {
+      return Buffer.from(fromEnv.replace(/\\n/g, "\n"));
+    }
+    throw new Error(
+      `Missing ${fileName} (and env ${envName}). ` +
+      "Add the PEM under functions/src/assets/pass-model or set the env var."
+    );
+  };
+
+  cachedAssets = {
+    modelBuffers,
+    signerCert: readPem("cert.pem", "PASSKIT_SIGNER_CERT"),
+    signerKey: readPem("key.pem", "PASSKIT_SIGNER_KEY"),
+    wwdr: readPem("wwdr.pem", "PASSKIT_WWDR"),
+  };
+  return cachedAssets;
 }
 
 /* The function is used to generate and download a .pkpass file
@@ -70,6 +101,9 @@ export const getWalletPass = createHttpTrigger(
         res.status(400).send("Missing passId");
         return;
       }
+
+      const {modelBuffers, signerCert, signerKey, wwdr} = loadPassAssets();
+
       // Get registration data using registrationDataRef
       console.log("[GetWalletPass] Querying Firestore for passId", passId);
       const querySnapshot = await registrationDataRef
@@ -101,10 +135,6 @@ export const getWalletPass = createHttpTrigger(
           teamIdentifier: "GSXKSW4688",
         }
       );
-
-      // Debug: Log PKPass instance keys and type
-      console.log("[GetWalletPass] PKPass instance keys:", Object.keys(pass));
-      console.log("[GetWalletPass] PKPass type property:", (pass as any).type);
 
       // Set pass fields using the passkit-generator API
       console.log("[GetWalletPass] Setting pass fields using dynamic getters");
