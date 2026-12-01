@@ -12,7 +12,7 @@
     "postbuild": "cpx \"src/assets/**/*\" dist/assets"
   },
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "dist/index.js",
   "dependencies": {
